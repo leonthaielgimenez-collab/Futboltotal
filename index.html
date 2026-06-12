@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fútbol Total</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icon.png">
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0f0f0f;
+  color:white;
+}
+
+.header{
+  background:#000;
+  color:#ffd700;
+  text-align:center;
+  padding:15px;
+  font-size:20px;
+  font-weight:bold;
+}
+
+.selector{
+  display:flex;
+  gap:8px;
+  padding:10px;
+  overflow-x:auto;
+  background:#111;
+}
+
+.selector button{
+  background:#222;
+  color:white;
+  border:none;
+  padding:8px 12px;
+  border-radius:8px;
+  white-space:nowrap;
+}
+
+.selector button.active{
+  background:#ffd700;
+  color:black;
+}
+
+.card{
+  background:#1e1e1e;
+  margin:10px;
+  padding:12px;
+  border-radius:12px;
+}
+
+.center{
+  text-align:center;
+  font-size:12px;
+  opacity:0.8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">⚽ FUTBOL TOTAL</div>
+
+<div class="selector">
+  <button onclick="setLiga(39,this)" class="active">Premier</button>
+  <button onclick="setLiga(140,this)">La Liga</button>
+  <button onclick="setLiga(71,this)">Serie A</button>
+  <button onclick="setLiga(128,this)">Argentina</button>
+</div>
+
+<div id="partidos" class="card">Cargando partidos...</div>
+
+<script>
+
+const API_KEY = "fd5d97169c86dc3d7bded529017a8a67";
+
+let ligaActual = 39;
+
+// cambiar liga
+function setLiga(id,btn){
+  ligaActual = id;
+
+  document.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+
+  cargarTodo();
+}
+
+// cargar partidos
+async function cargarPartidos(){
+
+  const res = await fetch(`https://v3.football.api-sports.io/fixtures?league=${ligaActual}&season=2026`, {
+    headers:{ "x-apisports-key": API_KEY }
+  });
+
+  const data = await res.json();
+
+  const partidos = data.response || [];
+
+  const c = document.getElementById("partidos");
+  c.innerHTML = "<h3>⚽ Partidos</h3>";
+
+  if(partidos.length === 0){
+    c.innerHTML += "Sin partidos";
+    return;
+  }
+
+  partidos.slice(0,10).forEach(p=>{
+    c.innerHTML += `
+      <div style="padding:8px;border-bottom:1px solid #333;">
+        ${p.teams.home.name} vs ${p.teams.away.name} - ${p.fixture.status.short}
+      </div>
+    `;
+  });
+}
+
+// iniciar
+async function cargarTodo(){
+  document.getElementById("partidos").innerHTML="Cargando...";
+  await cargarPartidos();
+}
+
+cargarTodo();
+
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+
+</body>
+</html>
